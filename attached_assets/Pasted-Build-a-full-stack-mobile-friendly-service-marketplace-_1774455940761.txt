@@ -1,0 +1,87 @@
+Build a full-stack mobile-friendly service marketplace app called "ACTWISE Connect".
+
+The app connects customers with verified service providers in construction, technical services, cleaning, landscaping, and maintenance.
+
+Core Features:
+
+User Authentication:
+Sign up / login for customers and service providers
+Role-based access (client / provider / admin)
+User Profiles:
+Customers can create profiles and request services
+Providers can create professional profiles with:
+Skills and category
+Experience level
+Portfolio (images/videos)
+Location
+Pricing
+Allow users to upload and display profile images
+Service Categories:
+Construction & contracting
+Technical services
+Cleaning services
+Landscaping & outdoor design
+Service Request System:
+Customers can post service requests with details, budget, and location
+Providers can view and apply for jobs
+Booking System:
+Direct booking with date & time
+Accept / reject requests
+Rating & Review System:
+Customers rate providers after job completion
+Verification System:
+Providers must upload certification documents
+Admin approves accounts
+Future: integrate ACTWISE Training Center certification
+Chat System:
+Real-time messaging between client and provider
+Notifications:
+Booking updates
+Messages
+Approval status
+Admin Dashboard:
+Manage users
+Approve providers
+Monitor platform activity
+
+Localization & Currency:
+
+Support Arabic and English languages
+Full RTL support for Arabic interface
+Allow users to switch language داخل التطبيق
+All prices and transactions displayed in Sudanese Pound (SDG)
+
+Design & Branding:
+
+Primary colors:
+Orange
+Black
+White
+Blue
+Clean, modern, and professional UI
+Upload and display custom app logo (admin-controlled)
+Allow adding images across the app (profiles, services, portfolio)
+
+Tech Stack:
+
+Frontend: React (responsive for mobile)
+Backend: Node.js with Express
+Database: Firebase or MongoDB
+Authentication: Firebase Auth or JWT
+File Upload: Cloud storage (Firebase Storage or similar)
+Hosting: Replit deployment
+
+UI Structure:
+
+Home
+Categories
+Service Requests
+Messages
+Profile
+
+Future Enhancements:
+
+In-app payments (SDG support)
+AI-based service matching
+Training & certification tracking
+Subscription plans for providers

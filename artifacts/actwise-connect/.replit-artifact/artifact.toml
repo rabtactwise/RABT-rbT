@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "ACTWISE Connect"
+version = "1.0.0"
+id = "artifacts/actwise-connect"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24889
+
+[services.development]
+run = "pnpm --filter @workspace/actwise-connect run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/actwise-connect", "run", "build" ]
+publicDir = "artifacts/actwise-connect/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24889"
+BASE_PATH = "/"

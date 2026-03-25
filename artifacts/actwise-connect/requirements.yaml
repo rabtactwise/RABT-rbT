@@ -1,0 +1,18 @@
+packages:
+  "framer-motion": "For premium page transitions, scroll animations, and micro-interactions"
+  "zustand": "For elegant, boilerplate-free state management (auth, language, theme)"
+  "clsx": "For conditional class names"
+  "tailwind-merge": "For conditional class names"
+  "date-fns": "For human-readable date formatting in Arabic and English"
+
+images:
+  - path: "artifacts/actwise-connect/public/images/hero-bg.png"
+    description: "Premium modern abstract background in deep black and vibrant orange geometric shapes, soft light leaks, minimalist and sophisticated"
+    aspect_ratio: "16:9"
+  - path: "artifacts/actwise-connect/public/images/avatar-placeholder.png"
+    description: "Minimalist illustrated user avatar, modern flat design, orange and dark gray tones"
+    aspect_ratio: "1:1"
+
+notes:
+  - App relies on customFetch to automatically attach 'actwise_token' from localStorage to Authorization headers.
+  - Fully bilingual app utilizing Tailwind v4 logical properties (ms-, me-, ps-, pe-) for native RTL support without layout shifts.

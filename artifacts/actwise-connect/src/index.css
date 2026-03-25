@@ -1,0 +1,145 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Outfit:wght@300;400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+
+  --font-sans: var(--font-en);
+  --font-arabic: var(--font-ar);
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --radius-2xl: 2rem;
+}
+
+:root {
+  --font-en: 'Outfit', sans-serif;
+  --font-ar: 'Cairo', sans-serif;
+
+  /* ACTWISE Connect Theme - Light */
+  --background: 0 0% 98%;
+  --foreground: 0 0% 10%;
+  
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 10%;
+  
+  --popover: 0 0% 100%;
+  --popover-foreground: 0 0% 10%;
+  
+  /* Brand Orange */
+  --primary: 25 95% 53%; 
+  --primary-foreground: 0 0% 100%;
+  
+  /* Near Black / Dark Gray */
+  --secondary: 0 0% 12%;
+  --secondary-foreground: 0 0% 100%;
+  
+  --muted: 0 0% 92%;
+  --muted-foreground: 0 0% 40%;
+  
+  /* Bright Blue Accent */
+  --accent: 210 100% 50%;
+  --accent-foreground: 0 0% 100%;
+  
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 100%;
+
+  --border: 0 0% 90%;
+  --input: 0 0% 88%;
+  --ring: 25 95% 53%;
+
+  --radius: 1rem;
+}
+
+.dark {
+  /* ACTWISE Connect Theme - Dark */
+  --background: 0 0% 7%;
+  --foreground: 0 0% 98%;
+  
+  --card: 0 0% 11%;
+  --card-foreground: 0 0% 98%;
+  
+  --popover: 0 0% 11%;
+  --popover-foreground: 0 0% 98%;
+  
+  --primary: 25 95% 53%;
+  --primary-foreground: 0 0% 100%;
+  
+  --secondary: 0 0% 18%;
+  --secondary-foreground: 0 0% 98%;
+  
+  --muted: 0 0% 15%;
+  --muted-foreground: 0 0% 65%;
+  
+  --accent: 210 100% 55%;
+  --accent-foreground: 0 0% 100%;
+  
+  --destructive: 0 62% 30%;
+  --destructive-foreground: 0 0% 98%;
+  
+  --border: 0 0% 18%;
+  --input: 0 0% 18%;
+  --ring: 25 95% 53%;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased selection:bg-primary/20 selection:text-primary;
+  }
+  /* RTL specific typography logic */
+  html[dir="rtl"] body {
+    font-family: var(--font-ar);
+  }
+  html[dir="ltr"] body {
+    font-family: var(--font-en);
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-bold tracking-tight;
+  }
+}
+
+/* Glassmorphism utilities */
+.glass {
+  @apply bg-background/70 backdrop-blur-lg border border-white/10 dark:border-white/5;
+}
+
+.glass-card {
+  @apply bg-card/60 backdrop-blur-xl border border-white/20 dark:border-white/5 shadow-xl shadow-black/5;
+}
+
+/* Hide scrollbar but allow scroll */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
