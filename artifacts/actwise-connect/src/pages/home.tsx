@@ -1,15 +1,30 @@
-import { Link } from "wouter";
-import { Search, Star, MapPin, ChevronRight, ShieldCheck } from "lucide-react";
+import { useState } from "react";
+import { Link, useLocation } from "wouter";
+import { Search, Star, MapPin, ChevronRight, ShieldCheck, ArrowRight, LogIn } from "lucide-react";
 import { motion } from "framer-motion";
 import { useAppStore } from "@/store";
 import { useTranslation } from "@/lib/i18n";
-import { Input, Button, Card, Badge } from "@/components/ui/shared";
+import { Input, Button, Card, Badge, Dialog } from "@/components/ui/shared";
 import { useGetProviders, useGetCategories } from "@workspace/api-client-react";
 import { formatCurrency } from "@/lib/utils";
 
 export default function Home() {
-  const { lang } = useAppStore();
+  const { lang, user } = useAppStore();
+  const [, setLocation] = useLocation();
   const t = useTranslation(lang);
+  const [loginPrompt, setLoginPrompt] = useState<{ titleAr: string; titleEn: string; dest: string } | null>(null);
+
+  const handleStepClick = (dest: string, requireAuth = false) => {
+    if (requireAuth && !user) {
+      setLoginPrompt({
+        dest,
+        titleAr: dest === "/requests" ? "نشر طلب خدمة" : "حجز مزود",
+        titleEn: dest === "/requests" ? "Post a Service Request" : "Book a Provider",
+      });
+      return;
+    }
+    setLocation(dest);
+  };
 
   const { data: categories = [] } = useGetCategories();
   const { data: providers = [] } = useGetProviders();
@@ -131,7 +146,12 @@ export default function Home() {
 
       {/* How It Works */}
       <section className="space-y-8">
-        <h2 className="text-2xl font-bold text-center">{t("how_it_works")}</h2>
+        <div className="text-center space-y-2">
+          <h2 className="text-2xl font-bold">{t("how_it_works")}</h2>
+          <p className="text-muted-foreground">
+            {lang === "ar" ? "ثلاث خطوات بسيطة للحصول على الخدمة التي تحتاجها" : "Three simple steps to get the service you need"}
+          </p>
+        </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {[
             {
@@ -141,6 +161,10 @@ export default function Home() {
               titleAr: "تصفح وابحث",
               descEn: "Explore service categories and find verified providers near you.",
               descAr: "استعرض تصنيفات الخدمات وابحث عن مزودين موثوقين بالقرب منك.",
+              actionEn: "Browse Providers →",
+              actionAr: "← تصفح المزودين",
+              dest: "/providers",
+              requireAuth: false,
             },
             {
               step: "02",
@@ -149,6 +173,10 @@ export default function Home() {
               titleAr: "انشر طلبك",
               descEn: "Describe what you need, set your budget, and receive offers from providers.",
               descAr: "صف ما تحتاجه وحدد ميزانيتك واستقبل عروضاً من المزودين.",
+              actionEn: "Post a Request →",
+              actionAr: "← انشر طلب",
+              dest: "/requests",
+              requireAuth: true,
             },
             {
               step: "03",
@@ -157,28 +185,61 @@ export default function Home() {
               titleAr: "احجز وأنجز",
               descEn: "Choose the best provider, confirm your booking, and rate the service.",
               descAr: "اختر أفضل مزود وأكد حجزك وقيّم الخدمة بعد الإنتهاء.",
+              actionEn: "Find a Provider →",
+              actionAr: "← ابحث عن مزود",
+              dest: "/providers",
+              requireAuth: true,
             },
           ].map((step, i) => (
             <motion.div key={i} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.15 }}>
-              <Card className="p-6 h-full border-border/60 hover:border-primary/30 hover:shadow-lg transition-all text-center">
-                <div className="text-5xl mb-4">{step.icon}</div>
-                <div className="text-xs font-bold text-primary bg-primary/10 w-fit mx-auto px-3 py-1 rounded-full mb-3">
-                  {lang === "ar" ? `الخطوة ${step.step}` : `Step ${step.step}`}
-                </div>
-                <h3 className="font-bold text-lg mb-2">{lang === "ar" ? step.titleAr : step.titleEn}</h3>
-                <p className="text-muted-foreground text-sm leading-relaxed">{lang === "ar" ? step.descAr : step.descEn}</p>
-              </Card>
+              <button
+                type="button"
+                onClick={() => handleStepClick(step.dest, step.requireAuth)}
+                className="w-full text-start group"
+              >
+                <Card className="p-6 h-full border-border/60 hover:border-primary/50 hover:shadow-xl transition-all cursor-pointer group-hover:-translate-y-1 text-center relative overflow-hidden">
+                  {/* Hover glow */}
+                  <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
+
+                  <div className="text-5xl mb-4">{step.icon}</div>
+                  <div className="text-xs font-bold text-primary bg-primary/10 w-fit mx-auto px-3 py-1 rounded-full mb-3">
+                    {lang === "ar" ? `الخطوة ${step.step}` : `Step ${step.step}`}
+                  </div>
+                  <h3 className="font-bold text-lg mb-2">{lang === "ar" ? step.titleAr : step.titleEn}</h3>
+                  <p className="text-muted-foreground text-sm leading-relaxed mb-4">
+                    {lang === "ar" ? step.descAr : step.descEn}
+                  </p>
+
+                  {/* Clickable action */}
+                  <span className="inline-flex items-center gap-1.5 text-sm font-bold text-primary group-hover:gap-2.5 transition-all">
+                    {lang === "ar" ? (
+                      <><ArrowRight className="w-4 h-4 rtl:rotate-180" />{step.actionAr}</>
+                    ) : (
+                      <>{step.actionEn}<ArrowRight className="w-4 h-4" /></>
+                    )}
+                  </span>
+
+                  {/* Auth badge */}
+                  {step.requireAuth && !user && (
+                    <div className="absolute top-3 end-3 bg-orange-100 text-orange-600 text-xs px-2 py-1 rounded-full flex items-center gap-1 font-medium">
+                      <LogIn className="w-3 h-3" />
+                      {lang === "ar" ? "يتطلب تسجيل" : "Login required"}
+                    </div>
+                  )}
+                </Card>
+              </button>
             </motion.div>
           ))}
         </div>
 
         {/* CTA */}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
-          <Link href="/requests">
-            <button className="px-8 py-3 bg-gradient-to-r from-primary to-orange-500 text-white rounded-2xl font-bold text-lg shadow-lg shadow-primary/30 hover:-translate-y-0.5 transition-all">
-              {lang === "ar" ? "انشر طلبك الآن" : "Post a Request Now"}
-            </button>
-          </Link>
+          <button
+            onClick={() => handleStepClick("/requests", true)}
+            className="px-8 py-3 bg-gradient-to-r from-primary to-orange-500 text-white rounded-2xl font-bold text-lg shadow-lg shadow-primary/30 hover:-translate-y-0.5 transition-all"
+          >
+            {lang === "ar" ? "انشر طلبك الآن" : "Post a Request Now"}
+          </button>
           <Link href="/providers">
             <button className="px-8 py-3 border-2 border-border rounded-2xl font-bold text-lg hover:border-primary hover:text-primary transition-all">
               {lang === "ar" ? "تصفح المزودين" : "Browse Providers"}
@@ -186,6 +247,47 @@ export default function Home() {
           </Link>
         </div>
       </section>
+
+      {/* Login Prompt Dialog */}
+      <Dialog
+        isOpen={!!loginPrompt}
+        onClose={() => setLoginPrompt(null)}
+        title={lang === "ar" ? "يتطلب تسجيل الدخول" : "Login Required"}
+      >
+        <div className="py-4 space-y-5">
+          <div className="flex flex-col items-center gap-4 text-center py-4">
+            <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
+              <LogIn className="w-8 h-8 text-primary" />
+            </div>
+            <div>
+              <h3 className="font-bold text-lg mb-1">
+                {lang === "ar"
+                  ? `لإتمام "${loginPrompt?.titleAr}" يجب تسجيل الدخول أولاً`
+                  : `To "${loginPrompt?.titleEn}" you need to be logged in`}
+              </h3>
+              <p className="text-muted-foreground text-sm">
+                {lang === "ar"
+                  ? "سجّل دخولك أو أنشئ حساباً جديداً مجاناً"
+                  : "Sign in or create a free account to continue"}
+              </p>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              onClick={() => { setLoginPrompt(null); setLocation("/register"); }}
+              className="py-3 border-2 border-border rounded-xl font-bold hover:border-primary hover:text-primary transition-all"
+            >
+              {lang === "ar" ? "حساب جديد" : "Register"}
+            </button>
+            <button
+              onClick={() => { setLoginPrompt(null); setLocation("/login"); }}
+              className="py-3 bg-primary text-white rounded-xl font-bold hover:bg-primary/90 transition-all"
+            >
+              {lang === "ar" ? "تسجيل الدخول" : "Login"}
+            </button>
+          </div>
+        </div>
+      </Dialog>
     </div>
   );
 }

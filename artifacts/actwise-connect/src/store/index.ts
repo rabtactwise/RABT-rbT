@@ -20,6 +20,7 @@ type AppState = {
   token: string | null;
   user: User | null;
   setAuth: (token: string, user: User) => void;
+  updateUser: (partial: Partial<User>) => void;
   logout: () => void;
 };
 
@@ -34,6 +35,7 @@ export const useAppStore = create<AppState>()(
       token: null,
       user: null,
       setAuth: (token, user) => set({ token, user }),
+      updateUser: (partial) => set((s) => ({ user: s.user ? { ...s.user, ...partial } : s.user })),
       logout: () => set({ token: null, user: null }),
     }),
     {
