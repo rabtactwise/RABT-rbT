@@ -85,47 +85,105 @@ export default function Home() {
       </section>
 
       {/* Featured Providers */}
-      <section className="space-y-6">
-        <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-bold">{t("featured_providers")}</h2>
-          <Link href="/providers" className="text-primary font-medium flex items-center hover:underline">
-            {t("see_all")} <ChevronRight className="w-4 h-4 rtl:rotate-180" />
-          </Link>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {featuredProviders.map((provider, i) => (
-            <motion.div key={provider.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }}>
-              <Link href={`/providers/${provider.id}`}>
-                <Card className="overflow-hidden hover:shadow-xl transition-all cursor-pointer group h-full flex flex-col">
-                  <div className="h-48 relative overflow-hidden bg-muted">
-                    {/* Unsplash placeholder since provider might not have images initially */}
-                    {/* construction worker smiling portrait */}
-                    <img 
-                      src={`https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?w=400&h=300&fit=crop`} 
-                      alt={provider.user?.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                    <div className="absolute top-3 end-3 bg-white/90 backdrop-blur-sm px-2 py-1 rounded-lg text-sm font-bold flex items-center gap-1 shadow-sm">
-                      <Star className="w-4 h-4 fill-orange-400 text-orange-400" />
-                      {provider.rating?.toFixed(1) || "New"}
+      {featuredProviders.length > 0 && (
+        <section className="space-y-6">
+          <div className="flex items-center justify-between">
+            <h2 className="text-2xl font-bold">{t("featured_providers")}</h2>
+            <Link href="/providers" className="text-primary font-medium flex items-center hover:underline">
+              {t("see_all")} <ChevronRight className="w-4 h-4 rtl:rotate-180" />
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {featuredProviders.map((provider, i) => (
+              <motion.div key={provider.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }}>
+                <Link href={`/providers/${provider.id}`}>
+                  <Card className="overflow-hidden hover:shadow-xl transition-all cursor-pointer group h-full flex flex-col">
+                    <div className="h-48 relative overflow-hidden bg-muted">
+                      <img 
+                        src={provider.user?.avatarUrl || `${import.meta.env.BASE_URL}images/avatar-placeholder.png`}
+                        alt={provider.user?.name}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                      <div className="absolute top-3 end-3 bg-white/90 backdrop-blur-sm px-2 py-1 rounded-lg text-sm font-bold flex items-center gap-1 shadow-sm">
+                        <Star className="w-4 h-4 fill-orange-400 text-orange-400" />
+                        {provider.rating?.toFixed(1) || (lang === "ar" ? "جديد" : "New")}
+                      </div>
                     </div>
-                  </div>
-                  <div className="p-5 flex-1 flex flex-col">
-                    <h3 className="font-bold text-lg mb-1">{provider.user?.name}</h3>
-                    <p className="text-primary font-medium text-sm mb-3">{provider.category}</p>
-                    <div className="flex items-center gap-2 text-muted-foreground text-sm mb-auto">
-                      <MapPin className="w-4 h-4" />
-                      {provider.city}
+                    <div className="p-5 flex-1 flex flex-col">
+                      <h3 className="font-bold text-lg mb-1">{provider.user?.name}</h3>
+                      <p className="text-primary font-medium text-sm mb-3">{provider.category}</p>
+                      <div className="flex items-center gap-2 text-muted-foreground text-sm mb-auto">
+                        <MapPin className="w-4 h-4" />
+                        {provider.city}
+                      </div>
+                      <div className="mt-4 pt-4 border-t border-border/50 flex items-center justify-between">
+                        <span className="font-bold text-lg">{formatCurrency(provider.pricePerHour || 0, lang)}</span>
+                        <span className="text-xs text-muted-foreground uppercase">{t("price_per_hour")}</span>
+                      </div>
                     </div>
-                    <div className="mt-4 pt-4 border-t border-border/50 flex items-center justify-between">
-                      <span className="font-bold text-lg">{formatCurrency(provider.pricePerHour || 0, lang)}</span>
-                      <span className="text-xs text-muted-foreground uppercase">{t("price_per_hour")}</span>
-                    </div>
-                  </div>
-                </Card>
-              </Link>
+                  </Card>
+                </Link>
+              </motion.div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* How It Works */}
+      <section className="space-y-8">
+        <h2 className="text-2xl font-bold text-center">{t("how_it_works")}</h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {[
+            {
+              step: "01",
+              icon: "🔍",
+              titleEn: "Browse & Search",
+              titleAr: "تصفح وابحث",
+              descEn: "Explore service categories and find verified providers near you.",
+              descAr: "استعرض تصنيفات الخدمات وابحث عن مزودين موثوقين بالقرب منك.",
+            },
+            {
+              step: "02",
+              icon: "📋",
+              titleEn: "Post a Request",
+              titleAr: "انشر طلبك",
+              descEn: "Describe what you need, set your budget, and receive offers from providers.",
+              descAr: "صف ما تحتاجه وحدد ميزانيتك واستقبل عروضاً من المزودين.",
+            },
+            {
+              step: "03",
+              icon: "✅",
+              titleEn: "Book & Get it Done",
+              titleAr: "احجز وأنجز",
+              descEn: "Choose the best provider, confirm your booking, and rate the service.",
+              descAr: "اختر أفضل مزود وأكد حجزك وقيّم الخدمة بعد الإنتهاء.",
+            },
+          ].map((step, i) => (
+            <motion.div key={i} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.15 }}>
+              <Card className="p-6 h-full border-border/60 hover:border-primary/30 hover:shadow-lg transition-all text-center">
+                <div className="text-5xl mb-4">{step.icon}</div>
+                <div className="text-xs font-bold text-primary bg-primary/10 w-fit mx-auto px-3 py-1 rounded-full mb-3">
+                  {lang === "ar" ? `الخطوة ${step.step}` : `Step ${step.step}`}
+                </div>
+                <h3 className="font-bold text-lg mb-2">{lang === "ar" ? step.titleAr : step.titleEn}</h3>
+                <p className="text-muted-foreground text-sm leading-relaxed">{lang === "ar" ? step.descAr : step.descEn}</p>
+              </Card>
             </motion.div>
           ))}
+        </div>
+
+        {/* CTA */}
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
+          <Link href="/requests">
+            <button className="px-8 py-3 bg-gradient-to-r from-primary to-orange-500 text-white rounded-2xl font-bold text-lg shadow-lg shadow-primary/30 hover:-translate-y-0.5 transition-all">
+              {lang === "ar" ? "انشر طلبك الآن" : "Post a Request Now"}
+            </button>
+          </Link>
+          <Link href="/providers">
+            <button className="px-8 py-3 border-2 border-border rounded-2xl font-bold text-lg hover:border-primary hover:text-primary transition-all">
+              {lang === "ar" ? "تصفح المزودين" : "Browse Providers"}
+            </button>
+          </Link>
         </div>
       </section>
     </div>

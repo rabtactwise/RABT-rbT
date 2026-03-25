@@ -77,7 +77,7 @@ export default function Login() {
           </form>
 
           <div className="mt-8 text-center text-sm text-muted-foreground">
-            Don't have an account?{" "}
+            {lang === "ar" ? "ليس لديك حساب؟" : "Don't have an account?"}{" "}
             <Link href="/register" className="text-primary font-bold hover:underline">
               {t("register")}
             </Link>
