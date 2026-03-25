@@ -3,7 +3,7 @@ import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 import { usersTable } from "./users";
 
-export const approvalStatusEnum = pgEnum("approval_status", ["pending", "approved", "rejected"]);
+export const approvalStatusEnum = pgEnum("approval_status", ["pending", "approved", "rejected", "verified"]);
 
 export const providersTable = pgTable("providers", {
   id: serial("id").primaryKey(),

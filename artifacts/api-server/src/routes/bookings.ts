@@ -54,6 +54,18 @@ router.patch("/:id/status", requireAuth, async (req, res) => {
     .set({ status })
     .where(eq(bookingsTable.id, id))
     .returning();
+
+  // When a booking is completed, upgrade provider from "approved" → "verified"
+  if (status === "completed" && updated?.providerId) {
+    const [provider] = await db.select().from(providersTable)
+      .where(eq(providersTable.id, updated.providerId)).limit(1);
+    if (provider && provider.approvalStatus === "approved") {
+      await db.update(providersTable)
+        .set({ approvalStatus: "verified" })
+        .where(eq(providersTable.id, updated.providerId));
+    }
+  }
+
   const result = await enrichBooking(updated);
   res.json(result);
 });

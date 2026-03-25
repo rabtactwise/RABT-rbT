@@ -17,7 +17,10 @@ async function buildProviderWithUser(provider: any) {
 
 router.get("/", async (req, res) => {
   const { category, city, search } = req.query as Record<string, string>;
-  let conditions: any[] = [eq(providersTable.approvalStatus, "approved")];
+  // Show both approved and verified providers publicly
+  let conditions: any[] = [
+    or(eq(providersTable.approvalStatus, "approved"), eq(providersTable.approvalStatus, "verified"))!
+  ];
   if (category) conditions.push(eq(providersTable.category, category));
   if (city) conditions.push(ilike(providersTable.city as any, `%${city}%`));
   const providers = await db.select().from(providersTable).where(and(...conditions));
@@ -28,6 +31,17 @@ router.get("/", async (req, res) => {
   res.json(filtered);
 });
 
+// Admin: get all providers with any status
+router.get("/admin/all", requireAdmin, async (req, res) => {
+  const { status } = req.query as Record<string, string>;
+  const providers = status
+    ? await db.select().from(providersTable).where(eq(providersTable.approvalStatus, status as any))
+    : await db.select().from(providersTable);
+  const result = await Promise.all(providers.map(buildProviderWithUser));
+  res.json(result);
+});
+
+// Admin: get pending providers
 router.get("/admin/pending", requireAdmin, async (req, res) => {
   const providers = await db.select().from(providersTable).where(eq(providersTable.approvalStatus, "pending"));
   const result = await Promise.all(providers.map(buildProviderWithUser));
