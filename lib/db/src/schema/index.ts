@@ -5,3 +5,4 @@ export * from "./bookings";
 export * from "./reviews";
 export * from "./messages";
 export * from "./notifications";
+export * from "./category-suggestions";

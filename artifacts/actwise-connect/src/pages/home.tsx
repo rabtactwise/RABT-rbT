@@ -1,18 +1,23 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { Search, Star, MapPin, ChevronRight, ShieldCheck, ArrowRight, LogIn } from "lucide-react";
+import { Search, Star, MapPin, ChevronRight, ShieldCheck, ArrowRight, LogIn, Lightbulb, Send, CheckCircle2 } from "lucide-react";
 import { motion } from "framer-motion";
 import { useAppStore } from "@/store";
 import { useTranslation } from "@/lib/i18n";
 import { Input, Button, Card, Badge, Dialog } from "@/components/ui/shared";
-import { useGetProviders, useGetCategories } from "@workspace/api-client-react";
+import { useGetProviders, useGetCategories, customFetch } from "@workspace/api-client-react";
 import { formatCurrency } from "@/lib/utils";
+import { useMutation } from "@tanstack/react-query";
 
 export default function Home() {
   const { lang, user } = useAppStore();
   const [, setLocation] = useLocation();
   const t = useTranslation(lang);
   const [loginPrompt, setLoginPrompt] = useState<{ titleAr: string; titleEn: string; dest: string } | null>(null);
+  const [suggestOpen, setSuggestOpen] = useState(false);
+  const [suggestNameAr, setSuggestNameAr] = useState("");
+  const [suggestNameEn, setSuggestNameEn] = useState("");
+  const [suggestDone, setSuggestDone] = useState(false);
 
   const handleStepClick = (dest: string, requireAuth = false) => {
     if (requireAuth && !user) {
@@ -26,6 +31,29 @@ export default function Home() {
     setLocation(dest);
   };
 
+  const suggestMutation = useMutation({
+    mutationFn: () =>
+      customFetch("/api/services/suggest", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nameAr: suggestNameAr.trim(), nameEn: suggestNameEn.trim() || undefined }),
+      }),
+    onSuccess: () => {
+      setSuggestDone(true);
+      setSuggestNameAr("");
+      setSuggestNameEn("");
+    },
+  });
+
+  const handleSuggestOpen = () => {
+    if (!user) {
+      setLoginPrompt({ dest: "", titleAr: "اقتراح خدمة جديدة", titleEn: "Suggest a New Service" });
+      return;
+    }
+    setSuggestOpen(true);
+    setSuggestDone(false);
+  };
+
   const { data: categories = [] } = useGetCategories();
   const { data: providers = [] } = useGetProviders();
 
@@ -36,14 +64,14 @@ export default function Home() {
       {/* Hero Section */}
       <section className="relative rounded-[2.5rem] overflow-hidden bg-secondary text-white shadow-2xl">
         <div className="absolute inset-0">
-          <img 
-            src={`${import.meta.env.BASE_URL}images/hero-bg.png`} 
-            alt="ACTWISE Connect Background" 
+          <img
+            src={`${import.meta.env.BASE_URL}images/hero-bg.png`}
+            alt="ACTWISE Connect Background"
             className="w-full h-full object-cover opacity-60"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-secondary via-secondary/80 to-transparent" />
         </div>
-        
+
         <div className="relative px-6 py-20 md:py-32 flex flex-col items-center text-center max-w-3xl mx-auto">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
             <Badge variant="warning" className="mb-6 bg-primary/20 text-orange-300 border border-primary/30 backdrop-blur-md">
@@ -61,9 +89,9 @@ export default function Home() {
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.1 }} className="w-full max-w-xl relative">
             <div className="p-2 bg-white/10 backdrop-blur-xl rounded-2xl border border-white/20 flex items-center gap-2 shadow-2xl">
               <div className="flex-1 text-foreground">
-                <Input 
-                  placeholder={t("search_placeholder")} 
-                  icon={<Search className="w-5 h-5" />} 
+                <Input
+                  placeholder={t("search_placeholder")}
+                  icon={<Search className="w-5 h-5" />}
                   className="bg-white/90 border-0 focus:ring-0 rounded-xl"
                 />
               </div>
@@ -97,6 +125,17 @@ export default function Home() {
             </motion.div>
           ))}
         </div>
+
+        {/* Suggest a Service */}
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }}>
+          <button
+            onClick={handleSuggestOpen}
+            className="w-full flex items-center justify-center gap-2.5 py-3.5 border-2 border-dashed border-primary/30 rounded-2xl text-sm font-semibold text-primary hover:border-primary hover:bg-primary/5 transition-all group"
+          >
+            <Lightbulb className="w-4 h-4 group-hover:scale-110 transition-transform" />
+            {lang === "ar" ? "لا تجد خدمتك؟ اقترح تصنيفاً جديداً" : "Don't see your service? Suggest a new category"}
+          </button>
+        </motion.div>
       </section>
 
       {/* Featured Providers */}
@@ -198,9 +237,7 @@ export default function Home() {
                 className="w-full text-start group"
               >
                 <Card className="p-6 h-full border-border/60 hover:border-primary/50 hover:shadow-xl transition-all cursor-pointer group-hover:-translate-y-1 text-center relative overflow-hidden">
-                  {/* Hover glow */}
                   <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
-
                   <div className="text-5xl mb-4">{step.icon}</div>
                   <div className="text-xs font-bold text-primary bg-primary/10 w-fit mx-auto px-3 py-1 rounded-full mb-3">
                     {lang === "ar" ? `الخطوة ${step.step}` : `Step ${step.step}`}
@@ -209,8 +246,6 @@ export default function Home() {
                   <p className="text-muted-foreground text-sm leading-relaxed mb-4">
                     {lang === "ar" ? step.descAr : step.descEn}
                   </p>
-
-                  {/* Clickable action */}
                   <span className="inline-flex items-center gap-1.5 text-sm font-bold text-primary group-hover:gap-2.5 transition-all">
                     {lang === "ar" ? (
                       <><ArrowRight className="w-4 h-4 rtl:rotate-180" />{step.actionAr}</>
@@ -218,8 +253,6 @@ export default function Home() {
                       <>{step.actionEn}<ArrowRight className="w-4 h-4" /></>
                     )}
                   </span>
-
-                  {/* Auth badge */}
                   {step.requireAuth && !user && (
                     <div className="absolute top-3 end-3 bg-orange-100 text-orange-600 text-xs px-2 py-1 rounded-full flex items-center gap-1 font-medium">
                       <LogIn className="w-3 h-3" />
@@ -247,6 +280,98 @@ export default function Home() {
           </Link>
         </div>
       </section>
+
+      {/* Suggest a Service Dialog */}
+      <Dialog
+        isOpen={suggestOpen}
+        onClose={() => { setSuggestOpen(false); setSuggestDone(false); }}
+        title={lang === "ar" ? "اقترح تصنيف خدمة جديد" : "Suggest a New Service Category"}
+      >
+        {suggestDone ? (
+          <div className="py-8 flex flex-col items-center gap-4 text-center">
+            <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center">
+              <CheckCircle2 className="w-8 h-8 text-green-600" />
+            </div>
+            <div>
+              <h3 className="font-bold text-lg mb-1">
+                {lang === "ar" ? "شكراً! تم إرسال اقتراحك" : "Thank you! Your suggestion was sent"}
+              </h3>
+              <p className="text-muted-foreground text-sm">
+                {lang === "ar"
+                  ? "سيراجع فريقنا اقتراحك وسيُضاف عند الموافقة عليه."
+                  : "Our team will review your suggestion and add it once approved."}
+              </p>
+            </div>
+            <Button onClick={() => { setSuggestOpen(false); setSuggestDone(false); }} className="mt-2">
+              {lang === "ar" ? "إغلاق" : "Close"}
+            </Button>
+          </div>
+        ) : (
+          <div className="py-4 space-y-5">
+            <div className="flex items-start gap-3 bg-primary/5 border border-primary/20 rounded-xl p-4">
+              <Lightbulb className="w-5 h-5 text-primary mt-0.5 shrink-0" />
+              <p className="text-sm text-muted-foreground">
+                {lang === "ar"
+                  ? "هل تبحث عن خدمة غير متوفرة في قائمتنا؟ اقترحها وسيراجعها فريقنا للموافقة عليها ونشرها."
+                  : "Can't find a service in our list? Suggest it and our team will review it for approval."}
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <label className="block text-sm font-semibold mb-1.5">
+                  {lang === "ar" ? "اسم الخدمة بالعربية *" : "Service Name in Arabic *"}
+                </label>
+                <input
+                  value={suggestNameAr}
+                  onChange={(e) => setSuggestNameAr(e.target.value)}
+                  placeholder={lang === "ar" ? "مثال: تركيب الطاقة الشمسية" : "Example: تركيب الطاقة الشمسية"}
+                  dir="rtl"
+                  className="w-full border-2 border-border rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-primary bg-background"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-semibold mb-1.5">
+                  {lang === "ar" ? "اسم الخدمة بالإنجليزية (اختياري)" : "Service Name in English (optional)"}
+                </label>
+                <input
+                  value={suggestNameEn}
+                  onChange={(e) => setSuggestNameEn(e.target.value)}
+                  placeholder="e.g. Solar Panel Installation"
+                  dir="ltr"
+                  className="w-full border-2 border-border rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-primary bg-background"
+                />
+              </div>
+            </div>
+
+            {suggestMutation.isError && (
+              <p className="text-sm text-destructive bg-destructive/10 px-4 py-2 rounded-xl">
+                {lang === "ar" ? "حدث خطأ، يرجى المحاولة مجدداً." : "An error occurred, please try again."}
+              </p>
+            )}
+
+            <div className="flex gap-3 pt-1">
+              <Button
+                variant="outline"
+                className="flex-1"
+                onClick={() => setSuggestOpen(false)}
+              >
+                {lang === "ar" ? "إلغاء" : "Cancel"}
+              </Button>
+              <Button
+                className="flex-1"
+                disabled={!suggestNameAr.trim() || suggestMutation.isPending}
+                onClick={() => suggestMutation.mutate()}
+              >
+                <Send className="w-4 h-4 me-2" />
+                {suggestMutation.isPending
+                  ? (lang === "ar" ? "جاري الإرسال..." : "Sending...")
+                  : (lang === "ar" ? "إرسال الاقتراح" : "Send Suggestion")}
+              </Button>
+            </div>
+          </div>
+        )}
+      </Dialog>
 
       {/* Login Prompt Dialog */}
       <Dialog
