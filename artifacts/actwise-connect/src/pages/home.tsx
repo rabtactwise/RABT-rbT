@@ -29,7 +29,7 @@ export default function Home() {
   const { data: categories = [] } = useGetCategories();
   const { data: providers = [] } = useGetProviders();
 
-  const featuredProviders = providers.slice(0, 4);
+  const featuredProviders = providers.slice(0, 8);
 
   return (
     <div className="space-y-16 pb-8">
@@ -108,32 +108,32 @@ export default function Home() {
               {t("see_all")} <ChevronRight className="w-4 h-4 rtl:rotate-180" />
             </Link>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-3">
             {featuredProviders.map((provider, i) => (
-              <motion.div key={provider.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }}>
+              <motion.div key={provider.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}>
                 <Link href={`/providers/${provider.id}`}>
-                  <Card className="overflow-hidden hover:shadow-xl transition-all cursor-pointer group h-full flex flex-col">
-                    <div className="h-48 relative overflow-hidden bg-muted">
-                      <img 
+                  <Card className="overflow-hidden hover:shadow-lg hover:-translate-y-0.5 transition-all cursor-pointer group h-full flex flex-col border-border/60 hover:border-primary/30">
+                    <div className="h-28 relative overflow-hidden bg-muted">
+                      <img
                         src={provider.user?.avatarUrl || `${import.meta.env.BASE_URL}images/avatar-placeholder.png`}
                         alt={provider.user?.name}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />
-                      <div className="absolute top-3 end-3 bg-white/90 backdrop-blur-sm px-2 py-1 rounded-lg text-sm font-bold flex items-center gap-1 shadow-sm">
-                        <Star className="w-4 h-4 fill-orange-400 text-orange-400" />
+                      <div className="absolute top-2 end-2 bg-white/90 backdrop-blur-sm px-1.5 py-0.5 rounded-lg text-xs font-bold flex items-center gap-1 shadow-sm">
+                        <Star className="w-3 h-3 fill-orange-400 text-orange-400" />
                         {provider.rating?.toFixed(1) || (lang === "ar" ? "جديد" : "New")}
                       </div>
                     </div>
-                    <div className="p-5 flex-1 flex flex-col">
-                      <h3 className="font-bold text-lg mb-1">{provider.user?.name}</h3>
-                      <p className="text-primary font-medium text-sm mb-3">{provider.category}</p>
-                      <div className="flex items-center gap-2 text-muted-foreground text-sm mb-auto">
-                        <MapPin className="w-4 h-4" />
-                        {provider.city}
+                    <div className="p-3 flex-1 flex flex-col">
+                      <h3 className="font-bold text-sm truncate mb-0.5">{provider.user?.name}</h3>
+                      <p className="text-primary font-medium text-xs truncate mb-2">{provider.category}</p>
+                      <div className="flex items-center gap-1 text-muted-foreground text-xs mb-auto">
+                        <MapPin className="w-3 h-3 shrink-0" />
+                        <span className="truncate">{provider.city}</span>
                       </div>
-                      <div className="mt-4 pt-4 border-t border-border/50 flex items-center justify-between">
-                        <span className="font-bold text-lg">{formatCurrency(provider.pricePerHour || 0, lang)}</span>
-                        <span className="text-xs text-muted-foreground uppercase">{t("price_per_hour")}</span>
+                      <div className="mt-2 pt-2 border-t border-border/50 flex items-center justify-between gap-1">
+                        <span className="font-bold text-sm text-primary">{formatCurrency(provider.pricePerHour || 0, lang)}</span>
+                        <span className="text-xs text-muted-foreground hidden sm:block">{t("price_per_hour")}</span>
                       </div>
                     </div>
                   </Card>
